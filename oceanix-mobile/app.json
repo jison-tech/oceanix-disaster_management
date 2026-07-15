@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "OCEANIX",
+    "slug": "oceanix",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "oceanix",
+    "icon": "./assets/branding/oceanix-logo.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/branding/oceanix-logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F6F8FC"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.oceanix.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "OCEANIX requires your location to provide accurate disaster alerts and reporting.",
+        "NSCameraUsageDescription": "OCEANIX uses the camera to capture incident evidence.",
+        "NSPhotoLibraryUsageDescription": "OCEANIX may access photos for report attachments."
+      }
+    },
+    "android": {
+      "package": "com.oceanix.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/branding/oceanix-logo.png",
+        "backgroundColor": "#F6F8FC"
+      },
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-location",
+      "expo-sqlite",
+      "expo-status-bar"
+    ],
+    "extra": {
+      "projectName": "OCEANIX_SYSTEM",
+      "firebase": {
+        "apiKey": "AIzaSyAgclrCPljsuqDk8Mxl3GKR6uqxPrj-bEo",
+        "authDomain": "oceanix-system.firebaseapp.com",
+        "projectId": "oceanix-system",
+        "storageBucket": "oceanix-system.firebasestorage.app",
+        "messagingSenderId": "636973065690",
+        "appId": "1:636973065690:web:eb4375d9b8acf4e09d0ce3"
+      }
+    }
+  }
+}
