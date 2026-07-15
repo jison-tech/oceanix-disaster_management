@@ -1,0 +1,22 @@
+import React from "react";
+import { View, Text, StyleSheet } from "react-native";
+import { colors } from "../../theme/colors";
+import { spacing } from "../../theme/spacing";
+import { typography } from "../../theme/typography";
+
+export default function VolunteerPendingScreen() {
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Volunteer Approval Pending</Text>
+      <Text style={styles.text}>
+        Your volunteer profile is under review. You will get access once approved.
+      </Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.bg, padding: spacing.xl },
+  title: { fontSize: typography.h2, fontWeight: "700", color: colors.text },
+  text: { marginTop: spacing.md, color: colors.muted, fontSize: typography.body },
+});
