@@ -40,15 +40,7 @@
     },
     "plugins": ["expo-location", "expo-sqlite", "expo-status-bar"],
     "extra": {
-      "projectName": "OCEANIX_SYSTEM",
-      "firebase": {
-        "apiKey": "AIzaSyAgclrCPljsuqDk8Mxl3GKR6uqxPrj-bEo",
-        "authDomain": "oceanix-system.firebaseapp.com",
-        "projectId": "oceanix-system",
-        "storageBucket": "oceanix-system.firebasestorage.app",
-        "messagingSenderId": "636973065690",
-        "appId": "1:636973065690:web:eb4375d9b8acf4e09d0ce3"
-      }
+      "projectName": "OCEANIX_SYSTEM"
     }
   }
 }
