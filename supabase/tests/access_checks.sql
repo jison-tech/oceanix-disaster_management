@@ -62,6 +62,41 @@ begin
   get diagnostics n = row_count;
   assert n = 0, 'a volunteer approved themselves';
 
+  -- Reports: citizen
+  perform set_config('request.jwt.claims', json_build_object('sub', citizen)::text, true);
+  insert into public.reports (id, created_by, type, description, severity, latitude, longitude)
+    values ('check-1', citizen, 'FLOOD', 'water rising', 'HIGH', 13.0, 80.2);
+  -- sending the same report again (offline replay) must not fail or duplicate it
+  insert into public.reports (id, created_by, type, description, severity, latitude, longitude)
+    values ('check-1', citizen, 'FLOOD', 'water rising', 'HIGH', 13.0, 80.2)
+    on conflict (id) do nothing;
+  get diagnostics n = row_count;
+  assert n = 0, 'a repeated report was inserted twice';
+
+  begin
+    insert into public.reports (id, created_by, type, description, severity, latitude, longitude)
+      values ('check-2', volunteer, 'FIRE', 'x', 'LOW', 0, 0);
+    raise exception 'a citizen reported in someone else''s name';
+  exception when insufficient_privilege then null;
+  end;
+
+  begin
+    update public.reports set status = 'RESOLVED' where id = 'check-1';
+    raise exception 'a citizen changed a report status';
+  exception when insufficient_privilege then null;
+  end;
+
+  -- Reports: pending volunteer
+  perform set_config('request.jwt.claims', json_build_object('sub', volunteer)::text, true);
+  select count(*) into n from public.reports where id = 'check-1';
+  assert n = 1, 'signed-in users must be able to read reports';
+  update public.reports set description = 'changed' where id = 'check-1';
+  get diagnostics n = row_count;
+  assert n = 0, 'a pending volunteer edited another user''s report';
+  delete from public.reports where id = 'check-1';
+  get diagnostics n = row_count;
+  assert n = 0, 'a user deleted another user''s report';
+
   -- Admin
   perform set_config('request.jwt.claims', json_build_object('sub', admin)::text, true);
   select count(*) into n from public.profiles where id in (citizen, volunteer, admin);
@@ -72,6 +107,20 @@ begin
   assert n = 1, 'an admin must be able to approve a volunteer';
   assert (select reviewed_by from public.volunteer_requests where user_id = volunteer) = admin,
     'approval must record the reviewer';
+
+  -- Reports: approved volunteer
+  perform set_config('request.jwt.claims', json_build_object('sub', volunteer)::text, true);
+  update public.reports set status = 'IN_PROGRESS' where id = 'check-1';
+  get diagnostics n = row_count;
+  assert n = 1, 'an approved volunteer must be able to update a report status';
+
+  -- Reports: signed out
+  set local role anon;
+  begin
+    perform 1 from public.reports;
+    raise exception 'signed-out users can read reports';
+  exception when insufficient_privilege then null;
+  end;
   reset role;
 end $$;
 

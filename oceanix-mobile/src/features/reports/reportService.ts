@@ -1,86 +1,73 @@
-import { collection, doc, getDocs, query, setDoc, where } from "firebase/firestore";
-import { db } from "../../shared/firebase/firebase";
+import { supabase } from "../../shared/supabase/client";
 import type { Report } from "./types";
 
-function mapDocToReport(d: any): Report {
-  const data: any = d.data();
+const COMMUNITY_LIMIT = 50;
 
-  const createdAtMs =
-    typeof data?.createdAtMs === "number"
-      ? data.createdAtMs
-      : (data?.createdAt?.toDate?.()?.getTime?.() ??
-        (typeof data?.createdAt === "number" ? data.createdAt : Date.now()));
+type ReportRow = {
+  id: string;
+  created_by: string;
+  type: Report["type"];
+  description: string;
+  severity: Report["severity"];
+  status: Report["status"];
+  latitude: number;
+  longitude: number;
+  evidence_meta: Report["evidenceMeta"] | null;
+  created_at: string;
+  synced_at: string;
+};
 
-  const syncedAtMs =
-    typeof data?.syncedAtMs === "number"
-      ? data.syncedAtMs
-      : (data?.syncedAt?.toDate?.()?.getTime?.() ??
-        (typeof data?.syncedAt === "number" ? data.syncedAt : undefined));
-
+function toReport(row: ReportRow): Report {
   return {
-    id: d.id,
-    type: data.type,
-    description: data.description,
-    severity: data.severity,
-    status: data.status ?? "OPEN",
-    location: data.location,
-    createdBy: data.createdBy,
-    createdAt: createdAtMs,
-    syncedAt: syncedAtMs,
-    evidenceMeta: data.evidenceMeta ?? undefined,
-    transcript: data.transcript ?? undefined,
-    detectedLanguage: data.detectedLanguage ?? undefined,
-    translatedText: data.translatedText ?? undefined,
-    predictedType: data.predictedType ?? undefined,
-    predictedSeverity: data.predictedSeverity ?? undefined,
-    modelVersion: data.modelVersion ?? undefined,
+    id: row.id,
+    createdBy: row.created_by,
+    type: row.type,
+    description: row.description,
+    severity: row.severity,
+    status: row.status,
+    location: { latitude: row.latitude, longitude: row.longitude },
+    evidenceMeta: row.evidence_meta ?? undefined,
+    createdAt: Date.parse(row.created_at),
+    syncedAt: Date.parse(row.synced_at),
   };
 }
 
-export async function createReportInFirestore(report: Report) {
-  const ref = doc(db, "reports", report.id);
-
-  await setDoc(ref, {
-    type: report.type,
-    description: report.description,
-    severity: report.severity,
-    status: report.status,
-    location: report.location,
-    createdBy: report.createdBy,
-
-    createdAt: new Date(report.createdAt),
-    createdAtMs: report.createdAt,
-
-    syncedAt: new Date(),
-    syncedAtMs: Date.now(),
-
-    evidenceMeta: report.evidenceMeta ?? null,
-
-    transcript: report.transcript ?? null,
-    detectedLanguage: report.detectedLanguage ?? null,
-    translatedText: report.translatedText ?? null,
-    predictedType: report.predictedType ?? null,
-    predictedSeverity: report.predictedSeverity ?? null,
-    modelVersion: report.modelVersion ?? null,
-  });
+export async function createReport(report: Report) {
+  // Sending the same id again does nothing, so offline retries are safe.
+  const { error } = await supabase.from("reports").upsert(
+    {
+      id: report.id,
+      created_by: report.createdBy,
+      type: report.type,
+      description: report.description,
+      severity: report.severity,
+      latitude: report.location.latitude,
+      longitude: report.location.longitude,
+      evidence_meta: report.evidenceMeta ?? null,
+      created_at: new Date(report.createdAt).toISOString(),
+    },
+    { onConflict: "id", ignoreDuplicates: true },
+  );
+  if (error) throw error;
 }
 
-export async function listMyReportsFromFirestore(uid: string): Promise<Report[]> {
-  const q = query(collection(db, "reports"), where("createdBy", "==", uid));
-  const snap = await getDocs(q);
-
-  const items = snap.docs.map(mapDocToReport);
-  items.sort((a, b) => b.createdAt - a.createdAt);
-
-  return items;
+export async function listMyReports(uid: string): Promise<Report[]> {
+  const { data, error } = await supabase
+    .from("reports")
+    .select("*")
+    .eq("created_by", uid)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data as ReportRow[]).map(toReport);
 }
 
-export async function listCommunityReportsFromFirestore(uid: string): Promise<Report[]> {
-  const snap = await getDocs(collection(db, "reports"));
-
-  const items = snap.docs.map(mapDocToReport).filter((item) => item.createdBy !== uid);
-
-  items.sort((a, b) => b.createdAt - a.createdAt);
-
-  return items;
+export async function listCommunityReports(uid: string): Promise<Report[]> {
+  const { data, error } = await supabase
+    .from("reports")
+    .select("*")
+    .neq("created_by", uid)
+    .order("created_at", { ascending: false })
+    .limit(COMMUNITY_LIMIT);
+  if (error) throw error;
+  return (data as ReportRow[]).map(toReport);
 }

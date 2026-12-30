@@ -25,7 +25,7 @@ import { useAuth } from "../auth/AuthContext";
 import type { Report, ReportSeverity, ReportType } from "./types";
 import { enqueuePendingAction } from "./sqlite";
 import { isOnline } from "./syncManager";
-import { createReportInFirestore } from "./reportService";
+import { createReport } from "./reportService";
 
 type PickedImage = {
   uri: string;
@@ -219,7 +219,7 @@ export default function AlertsScreen() {
       const onlineNow = await isOnline();
 
       if (onlineNow) {
-        await createReportInFirestore(report);
+        await createReport(report);
         Alert.alert(
           "Alert submitted",
           "Your alert report was submitted successfully. Only image metadata was stored because cloud file storage is not enabled.",

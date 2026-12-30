@@ -19,7 +19,7 @@ import { useAuth } from "../auth/AuthContext";
 import type { Report, ReportSeverity } from "./types";
 import { listPendingActions } from "./sqlite";
 import { isOnline } from "./syncManager";
-import { listCommunityReportsFromFirestore, listMyReportsFromFirestore } from "./reportService";
+import { listCommunityReports, listMyReports } from "./reportService";
 
 type FilterMode = "MY" | "COMMUNITY";
 
@@ -64,10 +64,7 @@ export default function ReportsScreen() {
     try {
       setLoadingReports(true);
 
-      const [mine, community] = await Promise.all([
-        listMyReportsFromFirestore(uid),
-        listCommunityReportsFromFirestore(uid),
-      ]);
+      const [mine, community] = await Promise.all([listMyReports(uid), listCommunityReports(uid)]);
 
       setMyReports(mine);
       setCommunityReports(community);
@@ -164,7 +161,7 @@ export default function ReportsScreen() {
             </Text>
             <Text style={styles.sectionSub}>
               {loadingReports
-                ? "Loading from Firestore..."
+                ? "Loading reports..."
                 : mode === "MY"
                   ? "Reports you submitted from this account."
                   : "Reports submitted by other users of the app."}
