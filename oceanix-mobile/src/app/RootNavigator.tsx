@@ -2,12 +2,12 @@ import React, { useMemo, useState } from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { ActivityIndicator, View } from "react-native";
 
-import { useAuth } from "../context/AuthContext";
-import AuthStack from "../navigation/AuthStack";
-import CitizenTabs from "../navigation/CitizenTabs";
-import VolunteerStack from "../navigation/VolunteerStack";
+import { useAuth } from "../features/auth/AuthContext";
+import AuthStack from "./AuthStack";
+import CitizenTabs from "./CitizenTabs";
+import VolunteerStack from "./VolunteerStack";
 
-import IntroScreen from "../screens/intro/IntroScreen";
+import IntroScreen from "./IntroScreen";
 
 export type RootStackParamList = {
   Intro: undefined;
