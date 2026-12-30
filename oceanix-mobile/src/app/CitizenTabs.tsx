@@ -1,26 +1,81 @@
 import React from "react";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import { StyleSheet, View } from "react-native";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { Ionicons } from "@expo/vector-icons";
 
 import { ROUTES } from "./routes";
-import CitizenTabs from "./CitizenTabs";
+import HomeScreen from "../features/weather/HomeScreen";
+import ReportsScreen from "../features/reports/ReportsScreen";
+import AlertsScreen from "../features/reports/AlertsScreen";
+import SearchScreen from "../features/search/SearchScreen";
+import ProfileScreen from "../features/profile/ProfileScreen";
+import { colors } from "../shared/theme/colors";
 
-import MissingPeopleScreen from "../features/missing-people/MissingPeopleScreen";
-import SheltersScreen from "../features/shelters/SheltersScreen";
-import EssentialsScreen from "../features/essentials/EssentialsScreen";
-import EmergencyContactScreen from "../features/emergency-contacts/EmergencyContactScreen";
-import HelpScreen from "../features/help/HelpScreen";
+const Tab = createBottomTabNavigator();
 
-const Stack = createNativeStackNavigator();
+type IconName = keyof typeof Ionicons.glyphMap;
 
-export default function CitizenStack() {
+function tabIcon(name: IconName) {
+  return function TabIcon({ color, size }: { color: string; size: number }) {
+    return <Ionicons name={name} size={size} color={color} />;
+  };
+}
+
+function AlertIcon() {
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name={ROUTES.CitizenTabs} component={CitizenTabs} />
-      <Stack.Screen name={ROUTES.MissingPeople} component={MissingPeopleScreen} />
-      <Stack.Screen name={ROUTES.Shelters} component={SheltersScreen} />
-      <Stack.Screen name={ROUTES.Essentials} component={EssentialsScreen} />
-      <Stack.Screen name={ROUTES.EmergencyContact} component={EmergencyContactScreen} />
-      <Stack.Screen name={ROUTES.Help} component={HelpScreen} />
-    </Stack.Navigator>
+    <View style={styles.alertButton}>
+      <Ionicons name="alert" size={30} color={colors.onDanger} />
+    </View>
   );
 }
+
+export default function CitizenTabs() {
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.muted,
+      }}
+    >
+      <Tab.Screen
+        name={ROUTES.Home}
+        component={HomeScreen}
+        options={{ tabBarIcon: tabIcon("home-outline") }}
+      />
+      <Tab.Screen
+        name={ROUTES.Reports}
+        component={ReportsScreen}
+        options={{ tabBarIcon: tabIcon("document-text-outline") }}
+      />
+      <Tab.Screen
+        name={ROUTES.Alerts}
+        component={AlertsScreen}
+        options={{ tabBarLabel: "Alert", tabBarIcon: AlertIcon }}
+      />
+      <Tab.Screen
+        name={ROUTES.Search}
+        component={SearchScreen}
+        options={{ tabBarIcon: tabIcon("search-outline") }}
+      />
+      <Tab.Screen
+        name={ROUTES.Profile}
+        component={ProfileScreen}
+        options={{ tabBarIcon: tabIcon("person-outline") }}
+      />
+    </Tab.Navigator>
+  );
+}
+
+const styles = StyleSheet.create({
+  alertButton: {
+    width: 58,
+    height: 58,
+    marginTop: -26,
+    borderRadius: 29,
+    backgroundColor: colors.danger,
+    alignItems: "center",
+    justifyContent: "center",
+    elevation: 4,
+  },
+});
