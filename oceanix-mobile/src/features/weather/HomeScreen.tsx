@@ -722,11 +722,11 @@ const styles = StyleSheet.create({
 
   // ✅ Drawer (FULL-SCREEN COVER FIX)
   drawerRoot: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     flexDirection: "row",
   },
   drawerBackdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0,0,0,0.32)",
   },
   drawer: {

@@ -4,7 +4,7 @@ import { ActivityIndicator, View } from "react-native";
 
 import { useAuth } from "../features/auth/AuthContext";
 import AuthStack from "./AuthStack";
-import CitizenTabs from "./CitizenTabs";
+import CitizenStack from "./CitizenStack";
 import VolunteerStack from "./VolunteerStack";
 
 import IntroScreen from "./IntroScreen";
@@ -53,7 +53,7 @@ export default function RootNavigator() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       {target === "Auth" && <Stack.Screen name="Auth" component={AuthStack} />}
-      {target === "Citizen" && <Stack.Screen name="Citizen" component={CitizenTabs} />}
+      {target === "Citizen" && <Stack.Screen name="Citizen" component={CitizenStack} />}
       {target === "Volunteer" && <Stack.Screen name="Volunteer" component={VolunteerStack} />}
     </Stack.Navigator>
   );
