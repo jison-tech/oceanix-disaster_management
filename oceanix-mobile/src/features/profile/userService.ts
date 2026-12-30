@@ -20,7 +20,7 @@ export async function createCitizenUser(
     email: string;
     phone: string;
     location: { city: string; district: string; state: string };
-  }
+  },
 ) {
   const ref = doc(db, "users", uid);
   const data: UserProfileDoc = {
@@ -49,7 +49,7 @@ export async function createVolunteerUserAndRequest(
       emergencyContact: { name: string; phone: string };
       consent: boolean;
     };
-  }
+  },
 ) {
   // Profile for routing + status
   const userRef = doc(db, "users", uid);
@@ -86,7 +86,7 @@ export async function createVolunteerUserAndRequest(
       reviewedAt: null,
       createdAt: serverTimestamp(),
     },
-    { merge: true }
+    { merge: true },
   );
 }
 

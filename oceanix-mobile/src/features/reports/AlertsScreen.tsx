@@ -222,7 +222,7 @@ export default function AlertsScreen() {
         await createReportInFirestore(report);
         Alert.alert(
           "Alert submitted",
-          "Your alert report was submitted successfully. Only image metadata was stored because cloud file storage is not enabled."
+          "Your alert report was submitted successfully. Only image metadata was stored because cloud file storage is not enabled.",
         );
       } else {
         await enqueuePendingAction({
@@ -234,7 +234,7 @@ export default function AlertsScreen() {
 
         Alert.alert(
           "Saved offline",
-          "No internet. Alert report was stored locally and will sync when network returns."
+          "No internet. Alert report was stored locally and will sync when network returns.",
         );
       }
 
@@ -256,8 +256,8 @@ export default function AlertsScreen() {
         <View style={styles.heroCard}>
           <Text style={styles.heroTitle}>Report an Emergency</Text>
           <Text style={styles.heroText}>
-            Capture or choose an image, describe the situation, and submit an alert. Since Storage is
-            not enabled, only the report and image metadata are stored for now.
+            Capture or choose an image, describe the situation, and submit an alert. Since Storage
+            is not enabled, only the report and image metadata are stored for now.
           </Text>
         </View>
 
@@ -333,18 +333,20 @@ export default function AlertsScreen() {
 
           <Text style={styles.label}>Type</Text>
           <View style={styles.chipRow}>
-            {(["FLOOD", "FIRE", "CYCLONE", "EARTHQUAKE", "ACCIDENT", "OTHER"] as ReportType[]).map((t) => {
-              const active = t === type;
-              return (
-                <Pressable
-                  key={t}
-                  onPress={() => setType(t)}
-                  style={[styles.chip, active && styles.chipActive]}
-                >
-                  <Text style={[styles.chipText, active && styles.chipTextActive]}>{t}</Text>
-                </Pressable>
-              );
-            })}
+            {(["FLOOD", "FIRE", "CYCLONE", "EARTHQUAKE", "ACCIDENT", "OTHER"] as ReportType[]).map(
+              (t) => {
+                const active = t === type;
+                return (
+                  <Pressable
+                    key={t}
+                    onPress={() => setType(t)}
+                    style={[styles.chip, active && styles.chipActive]}
+                  >
+                    <Text style={[styles.chipText, active && styles.chipTextActive]}>{t}</Text>
+                  </Pressable>
+                );
+              },
+            )}
           </View>
 
           <View style={{ height: spacing.md }} />
@@ -411,8 +413,8 @@ export default function AlertsScreen() {
 
         <View style={{ height: spacing.lg }} />
         <Text style={styles.footerText}>
-          Only metadata of the selected image is stored for now. Full image upload can be added later
-          when cloud storage is enabled.
+          Only metadata of the selected image is stored for now. Full image upload can be added
+          later when cloud storage is enabled.
         </Text>
       </ScrollView>
     </SafeAreaView>

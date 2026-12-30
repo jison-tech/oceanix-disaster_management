@@ -54,9 +54,7 @@ export default function SignInScreen() {
 
         <View style={styles.card}>
           <Text style={styles.title}>Sign In</Text>
-          <Text style={styles.subtitle}>
-            Use your registered email and password to continue.
-          </Text>
+          <Text style={styles.subtitle}>Use your registered email and password to continue.</Text>
 
           <View style={{ height: spacing.lg }} />
 
@@ -68,15 +66,14 @@ export default function SignInScreen() {
             autoCapitalize="none"
           />
           <View style={{ height: spacing.md }} />
-          <Input
-            label="Password"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-          />
+          <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry />
 
           <View style={{ height: spacing.md }} />
-          <TouchableOpacity onPress={onForgotPassword} disabled={resetLoading} style={styles.forgotWrap}>
+          <TouchableOpacity
+            onPress={onForgotPassword}
+            disabled={resetLoading}
+            style={styles.forgotWrap}
+          >
             <Text style={styles.forgotText}>
               {resetLoading ? "Sending reset email..." : "Forgot password?"}
             </Text>

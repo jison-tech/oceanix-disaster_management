@@ -68,12 +68,15 @@ export default function ProfileScreen() {
 
   const volunteerStatus =
     userDoc?.role === "VOLUNTEER" || profile?.role === "VOLUNTEER"
-      ? volunteerStatusLabel(userDoc?.volunteerStatus || profile?.volunteerStatus, userDoc?.verified ?? profile?.verified)
+      ? volunteerStatusLabel(
+          userDoc?.volunteerStatus || profile?.volunteerStatus,
+          userDoc?.verified ?? profile?.verified,
+        )
       : null;
 
   const volunteerStatusBg = volunteerStatusColor(
     userDoc?.volunteerStatus || profile?.volunteerStatus,
-    userDoc?.verified ?? profile?.verified
+    userDoc?.verified ?? profile?.verified,
   );
 
   const loadProfileDetails = async () => {
@@ -170,7 +173,11 @@ export default function ProfileScreen() {
               <InfoRow icon="mail-outline" label="Email" value={displayEmail} />
               <InfoRow icon="call-outline" label="Phone" value={displayPhone} />
               <InfoRow icon="person-outline" label="Role" value={displayRole} />
-              <InfoRow icon="finger-print-outline" label="User ID" value={user?.uid || "Not available"} />
+              <InfoRow
+                icon="finger-print-outline"
+                label="User ID"
+                value={user?.uid || "Not available"}
+              />
             </View>
 
             <View style={{ height: spacing.lg }} />
@@ -201,7 +208,11 @@ export default function ProfileScreen() {
                 value={userDoc ? "Available in Firestore" : "Using auth fallback"}
               />
               {volunteerStatus ? (
-                <InfoRow icon="checkmark-done-outline" label="Volunteer Approval" value={volunteerStatus} />
+                <InfoRow
+                  icon="checkmark-done-outline"
+                  label="Volunteer Approval"
+                  value={volunteerStatus}
+                />
               ) : null}
             </View>
 

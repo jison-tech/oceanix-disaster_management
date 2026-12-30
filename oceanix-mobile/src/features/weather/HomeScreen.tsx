@@ -1,4 +1,3 @@
-
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -285,11 +284,20 @@ export default function HomeScreen() {
             <View style={styles.drawerDivider} />
 
             {/* Drawer items */}
-<DrawerItem label="Missing person report" onPress={() => navFromDrawer(ROUTES.MissingPeople)} />
-<DrawerItem label="Nearby Shelter" onPress={() => navFromDrawer(ROUTES.Shelters)} />
-<DrawerItem label="Request Essential" onPress={() => navFromDrawer(ROUTES.Essentials)} />
-<DrawerItem label="Emergency contact" onPress={() => navFromDrawer(ROUTES.EmergencyContact)} />
-<DrawerItem label="Help" onPress={() => navFromDrawer(ROUTES.Help)} />
+            <DrawerItem
+              label="Missing person report"
+              onPress={() => navFromDrawer(ROUTES.MissingPeople)}
+            />
+            <DrawerItem label="Nearby Shelter" onPress={() => navFromDrawer(ROUTES.Shelters)} />
+            <DrawerItem
+              label="Request Essential"
+              onPress={() => navFromDrawer(ROUTES.Essentials)}
+            />
+            <DrawerItem
+              label="Emergency contact"
+              onPress={() => navFromDrawer(ROUTES.EmergencyContact)}
+            />
+            <DrawerItem label="Help" onPress={() => navFromDrawer(ROUTES.Help)} />
             <View style={{ flex: 1 }} />
             <Text style={styles.drawerFooter}>Version 1.0.0 © OCEANIX</Text>
           </Animated.View>
@@ -328,7 +336,10 @@ export default function HomeScreen() {
                   onLongPress={() => onRemoveCity(item)}
                   style={[styles.chip, active && styles.chipActive]}
                 >
-                  <Text style={[styles.chipText, active && styles.chipTextActive]} numberOfLines={1}>
+                  <Text
+                    style={[styles.chipText, active && styles.chipTextActive]}
+                    numberOfLines={1}
+                  >
                     {item.name.split(",")[0]}
                   </Text>
                 </Pressable>
@@ -344,8 +355,12 @@ export default function HomeScreen() {
         <View style={{ height: spacing.lg }} />
         <View style={styles.card}>
           <View style={styles.cardHeaderRow}>
-            <Text style={styles.cardTitle}>{weather?.resolvedName || activeCity?.name || "Location"}</Text>
-            <Text style={styles.cardKicker}>{weather ? weatherCodeLabel(weather.current.weatherCode) : ""}</Text>
+            <Text style={styles.cardTitle}>
+              {weather?.resolvedName || activeCity?.name || "Location"}
+            </Text>
+            <Text style={styles.cardKicker}>
+              {weather ? weatherCodeLabel(weather.current.weatherCode) : ""}
+            </Text>
           </View>
 
           {loading ? (
@@ -356,22 +371,31 @@ export default function HomeScreen() {
           ) : error ? (
             <View style={{ paddingVertical: spacing.lg }}>
               <Text style={styles.errorText}>{error}</Text>
-              <Pressable onPress={() => activeCity && loadWeather(activeCity)} style={styles.retryBtn}>
+              <Pressable
+                onPress={() => activeCity && loadWeather(activeCity)}
+                style={styles.retryBtn}
+              >
                 <Text style={styles.retryText}>Retry</Text>
               </Pressable>
             </View>
           ) : (
             <View style={styles.currentRow}>
               <View style={styles.iconBadge}>
-                <Text style={styles.iconText}>{weatherIcon(weather.current.weatherCode, weather.current.isDay)}</Text>
+                <Text style={styles.iconText}>
+                  {weatherIcon(weather.current.weatherCode, weather.current.isDay)}
+                </Text>
               </View>
 
               <Text style={styles.temp}>{weather.current.temperatureC}°C</Text>
 
               <View style={{ flex: 1 }}>
-                <Text style={styles.detailLine}>Condition: {weatherCodeLabel(weather.current.weatherCode)}</Text>
+                <Text style={styles.detailLine}>
+                  Condition: {weatherCodeLabel(weather.current.weatherCode)}
+                </Text>
                 <Text style={styles.detailLine}>Wind: {weather.current.windSpeedKmh} km/h</Text>
-                <Text style={styles.detailLine}>Direction: {weather.current.windDirectionDeg}°</Text>
+                <Text style={styles.detailLine}>
+                  Direction: {weather.current.windDirectionDeg}°
+                </Text>
               </View>
             </View>
           )}
@@ -395,7 +419,9 @@ export default function HomeScreen() {
               renderItem={({ item }) => (
                 <View style={styles.hourCard}>
                   <Text style={styles.hourTime}>{formatHour(item.time)}</Text>
-                  <Text style={styles.hourIcon}>{weatherIcon(item.weatherCode, weather?.current?.isDay)}</Text>
+                  <Text style={styles.hourIcon}>
+                    {weatherIcon(item.weatherCode, weather?.current?.isDay)}
+                  </Text>
                   <Text style={styles.hourTemp}>{item.temperatureC}°</Text>
                   <Text style={styles.hourPop}>{(item.precipitationProbPct ?? 0).toFixed(0)}%</Text>
                 </View>
@@ -409,12 +435,22 @@ export default function HomeScreen() {
         <Text style={styles.sectionTitle}>Current Details</Text>
         <View style={{ height: spacing.sm }} />
         <View style={styles.card}>
-          <Row label="Condition" value={weather ? weatherCodeLabel(weather.current.weatherCode) : "—"} />
+          <Row
+            label="Condition"
+            value={weather ? weatherCodeLabel(weather.current.weatherCode) : "—"}
+          />
           <Row label="Wind" value={weather ? `${weather.current.windSpeedKmh} km/h` : "—"} />
-          <Row label="Day/Night" value={weather ? (weather.current.isDay ? "Day" : "Night") : "—"} />
+          <Row
+            label="Day/Night"
+            value={weather ? (weather.current.isDay ? "Day" : "Night") : "—"}
+          />
           <Row
             label="Coordinates"
-            value={activeCity ? `${activeCity.latitude.toFixed(3)}, ${activeCity.longitude.toFixed(3)}` : "—"}
+            value={
+              activeCity
+                ? `${activeCity.latitude.toFixed(3)}, ${activeCity.longitude.toFixed(3)}`
+                : "—"
+            }
           />
         </View>
 
@@ -460,7 +496,12 @@ export default function HomeScreen() {
       </ScrollView>
 
       {/* Add City Modal */}
-      <Modal visible={addOpen} transparent animationType="fade" onRequestClose={() => setAddOpen(false)}>
+      <Modal
+        visible={addOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setAddOpen(false)}
+      >
         <View style={styles.modalOverlay}>
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>Add City</Text>
@@ -478,10 +519,17 @@ export default function HomeScreen() {
 
             <View style={{ height: spacing.lg }} />
             <View style={styles.modalRow}>
-              <Pressable onPress={() => setAddOpen(false)} style={[styles.modalBtn, styles.modalBtnSecondary]}>
+              <Pressable
+                onPress={() => setAddOpen(false)}
+                style={[styles.modalBtn, styles.modalBtnSecondary]}
+              >
                 <Text style={styles.modalBtnSecondaryText}>Cancel</Text>
               </Pressable>
-              <Pressable onPress={onAddCity} style={[styles.modalBtn, styles.modalBtnPrimary]} disabled={adding}>
+              <Pressable
+                onPress={onAddCity}
+                style={[styles.modalBtn, styles.modalBtnPrimary]}
+                disabled={adding}
+              >
                 <Text style={styles.modalBtnPrimaryText}>{adding ? "Adding…" : "Add"}</Text>
               </Pressable>
             </View>
@@ -497,7 +545,10 @@ export default function HomeScreen() {
 
 function DrawerItem({ label, onPress }: { label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.drawerItem, pressed && { opacity: 0.9 }]}>
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [styles.drawerItem, pressed && { opacity: 0.9 }]}
+    >
       <Text style={styles.drawerItemText}>{label}</Text>
     </Pressable>
   );
@@ -516,7 +567,12 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   container: { padding: spacing.xl, paddingBottom: spacing.xxl },
 
-  topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: spacing.md as any },
+  topRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    gap: spacing.md as any,
+  },
   userBadge: {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
@@ -599,7 +655,12 @@ const styles = StyleSheet.create({
   },
   hourTime: { fontSize: typography.caption, color: colors.muted, fontWeight: "800" },
   hourIcon: { marginTop: spacing.sm, fontSize: 18 },
-  hourTemp: { marginTop: spacing.xs, fontSize: typography.h2, fontWeight: "900", color: colors.text },
+  hourTemp: {
+    marginTop: spacing.xs,
+    fontSize: typography.h2,
+    fontWeight: "900",
+    color: colors.text,
+  },
   hourPop: { marginTop: spacing.xs, fontSize: typography.caption, color: colors.muted },
 
   row: { flexDirection: "row", justifyContent: "space-between", paddingVertical: spacing.sm },
@@ -614,17 +675,39 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   dailyDay: { width: 70, fontSize: typography.body, color: colors.text, fontWeight: "900" },
-  dailyIconWrap: { width: 30, alignItems: "center", justifyContent: "center", marginRight: spacing.sm },
+  dailyIconWrap: {
+    width: 30,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: spacing.sm,
+  },
   dailyIcon: { fontSize: 16 },
   dailyCond: { flex: 1, fontSize: typography.caption, color: colors.muted, fontWeight: "800" },
-  dailyTemp: { width: 90, textAlign: "right", fontSize: typography.body, color: colors.text, fontWeight: "800" },
-  dailyPop: { width: 50, textAlign: "right", fontSize: typography.caption, color: colors.muted, fontWeight: "800" },
+  dailyTemp: {
+    width: 90,
+    textAlign: "right",
+    fontSize: typography.body,
+    color: colors.text,
+    fontWeight: "800",
+  },
+  dailyPop: {
+    width: 50,
+    textAlign: "right",
+    fontSize: typography.caption,
+    color: colors.muted,
+    fontWeight: "800",
+  },
 
   aqiRow: { flexDirection: "row", alignItems: "center", gap: spacing.lg as any },
   aqiValue: { fontSize: 44, fontWeight: "900", color: colors.text },
   aqiLabel: { fontSize: typography.h2, fontWeight: "900", color: colors.text },
 
-  mutedText: { marginTop: spacing.sm, fontSize: typography.caption, color: colors.muted, lineHeight: 18 },
+  mutedText: {
+    marginTop: spacing.sm,
+    fontSize: typography.caption,
+    color: colors.muted,
+    lineHeight: 18,
+  },
   errorText: { fontSize: typography.body, color: colors.danger, fontWeight: "800" },
   retryBtn: {
     marginTop: spacing.md,
@@ -667,7 +750,12 @@ const styles = StyleSheet.create({
   },
   drawerHeader: { paddingBottom: spacing.lg },
   drawerUser: { fontSize: typography.h2, fontWeight: "900", color: colors.text },
-  drawerRole: { marginTop: 2, fontSize: typography.caption, color: colors.muted, fontWeight: "800" },
+  drawerRole: {
+    marginTop: 2,
+    fontSize: typography.caption,
+    color: colors.muted,
+    fontWeight: "800",
+  },
   drawerDivider: { height: 1, backgroundColor: colors.border, marginBottom: spacing.md },
 
   drawerItem: { paddingVertical: spacing.md },
@@ -690,7 +778,12 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
   },
   modalTitle: { fontSize: typography.h2, fontWeight: "900", color: colors.text },
-  modalSub: { marginTop: spacing.sm, fontSize: typography.body, color: colors.muted, lineHeight: 20 },
+  modalSub: {
+    marginTop: spacing.sm,
+    fontSize: typography.body,
+    color: colors.muted,
+    lineHeight: 20,
+  },
   modalInput: {
     borderWidth: 1,
     borderColor: colors.border,
@@ -702,7 +795,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
   modalRow: { flexDirection: "row", justifyContent: "flex-end", gap: spacing.sm as any },
-  modalBtn: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: 12, borderWidth: 1 },
+  modalBtn: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
   modalBtnSecondary: { borderColor: colors.border, backgroundColor: colors.surface },
   modalBtnSecondaryText: { color: colors.text, fontWeight: "900" },
   modalBtnPrimary: { borderColor: colors.primary, backgroundColor: colors.primary },

@@ -85,7 +85,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<AuthCtx>(
     () => ({ user, profile, authLoading, role, refreshProfile }),
-    [user, profile, authLoading, role]
+    [user, profile, authLoading, role],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

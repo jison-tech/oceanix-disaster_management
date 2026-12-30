@@ -67,7 +67,9 @@ export default function SignUpScreen() {
   }, [step, type]);
 
   const toggleSkill = (skill: string) => {
-    setSelectedSkills((prev) => (prev.includes(skill) ? prev.filter((s) => s !== skill) : [...prev, skill]));
+    setSelectedSkills((prev) =>
+      prev.includes(skill) ? prev.filter((s) => s !== skill) : [...prev, skill],
+    );
   };
 
   const validateCommon = () => {
@@ -129,7 +131,7 @@ export default function SignUpScreen() {
 
         Alert.alert(
           "Volunteer request submitted",
-          "Your request is pending admin approval. You can sign in now, but access will remain limited until approval."
+          "Your request is pending admin approval. You can sign in now, but access will remain limited until approval.",
         );
       }
     } catch (err: any) {
@@ -194,7 +196,13 @@ export default function SignUpScreen() {
           <View style={{ height: spacing.md }} />
           <Input label="Full Name" value={fullName} onChangeText={setFullName} />
           <View style={{ height: spacing.md }} />
-          <Input label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
+          <Input
+            label="Email"
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+          />
           <View style={{ height: spacing.md }} />
           <Input label="Phone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
 
@@ -211,7 +219,9 @@ export default function SignUpScreen() {
             <>
               <View style={{ height: spacing.lg }} />
               <Text style={styles.section}>Volunteer Details</Text>
-              <Text style={styles.hint}>These are stored in Firebase under volunteerRequests for admin review.</Text>
+              <Text style={styles.hint}>
+                These are stored in Firebase under volunteerRequests for admin review.
+              </Text>
 
               <View style={{ height: spacing.md }} />
               <Text style={styles.label}>Skills (select one or more)</Text>
@@ -220,7 +230,11 @@ export default function SignUpScreen() {
                 {SKILL_OPTIONS.map((s) => {
                   const active = selectedSkills.includes(s);
                   return (
-                    <Text key={s} onPress={() => toggleSkill(s)} style={[styles.chip, active && styles.chipActive]}>
+                    <Text
+                      key={s}
+                      onPress={() => toggleSkill(s)}
+                      style={[styles.chip, active && styles.chipActive]}
+                    >
                       {s}
                     </Text>
                   );
@@ -234,7 +248,11 @@ export default function SignUpScreen() {
                 {AVAILABILITY_OPTIONS.map((a) => {
                   const active = availability === a;
                   return (
-                    <Text key={a} onPress={() => setAvailability(a)} style={[styles.chip, active && styles.chipActive]}>
+                    <Text
+                      key={a}
+                      onPress={() => setAvailability(a)}
+                      style={[styles.chip, active && styles.chipActive]}
+                    >
                       {a}
                     </Text>
                   );
@@ -246,11 +264,20 @@ export default function SignUpScreen() {
               <View style={{ height: spacing.md }} />
               <Input label="Contact Name" value={emgName} onChangeText={setEmgName} />
               <View style={{ height: spacing.md }} />
-              <Input label="Contact Phone" value={emgPhone} onChangeText={setEmgPhone} keyboardType="phone-pad" />
+              <Input
+                label="Contact Phone"
+                value={emgPhone}
+                onChangeText={setEmgPhone}
+                keyboardType="phone-pad"
+              />
 
               <View style={{ height: spacing.lg }} />
-              <Text style={[styles.consent, consent && styles.consentChecked]} onPress={() => setConsent((v) => !v)}>
-                {consent ? "☑" : "☐"} I confirm the details are accurate and agree to verification & deployment rules.
+              <Text
+                style={[styles.consent, consent && styles.consentChecked]}
+                onPress={() => setConsent((v) => !v)}
+              >
+                {consent ? "☑" : "☐"} I confirm the details are accurate and agree to verification &
+                deployment rules.
               </Text>
             </>
           )}
@@ -260,11 +287,22 @@ export default function SignUpScreen() {
           <View style={{ height: spacing.md }} />
           <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry />
           <View style={{ height: spacing.md }} />
-          <Input label="Confirm Password" value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry />
+          <Input
+            label="Confirm Password"
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+            secureTextEntry
+          />
 
           <View style={{ height: spacing.lg }} />
           <Button
-            title={loading ? "Submitting..." : type === "volunteer" ? "Submit Volunteer Request" : "Create Account"}
+            title={
+              loading
+                ? "Submitting..."
+                : type === "volunteer"
+                  ? "Submit Volunteer Request"
+                  : "Create Account"
+            }
             onPress={onSubmit}
             disabled={loading}
             loading={loading}
@@ -276,7 +314,8 @@ export default function SignUpScreen() {
 
         <View style={{ height: spacing.xl }} />
         <Text style={styles.footerNote}>
-          OCEANIX is designed for structured disaster response workflows. Provide accurate information.
+          OCEANIX is designed for structured disaster response workflows. Provide accurate
+          information.
         </Text>
       </ScrollView>
     </SafeAreaView>
@@ -296,10 +335,20 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
   },
   title: { fontSize: typography.h1, fontWeight: "900", color: colors.text },
-  subtitle: { marginTop: spacing.sm, fontSize: typography.body, color: colors.muted, lineHeight: 20 },
+  subtitle: {
+    marginTop: spacing.sm,
+    fontSize: typography.body,
+    color: colors.muted,
+    lineHeight: 20,
+  },
 
   section: { fontSize: typography.h2, fontWeight: "900", color: colors.text },
-  hint: { marginTop: spacing.xs, color: colors.muted, fontSize: typography.caption, lineHeight: 18 },
+  hint: {
+    marginTop: spacing.xs,
+    color: colors.muted,
+    fontSize: typography.caption,
+    lineHeight: 18,
+  },
   label: { color: colors.muted, fontSize: typography.caption, fontWeight: "800" },
 
   chipsWrap: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm as any },
@@ -319,5 +368,10 @@ const styles = StyleSheet.create({
   consent: { color: colors.muted, fontSize: typography.caption, lineHeight: 18 },
   consentChecked: { color: colors.text },
 
-  footerNote: { color: colors.muted, fontSize: typography.caption, textAlign: "center", lineHeight: 18 },
+  footerNote: {
+    color: colors.muted,
+    fontSize: typography.caption,
+    textAlign: "center",
+    lineHeight: 18,
+  },
 });

@@ -8,14 +8,14 @@ function mapDocToReport(d: any): Report {
   const createdAtMs =
     typeof data?.createdAtMs === "number"
       ? data.createdAtMs
-      : data?.createdAt?.toDate?.()?.getTime?.() ??
-        (typeof data?.createdAt === "number" ? data.createdAt : Date.now());
+      : (data?.createdAt?.toDate?.()?.getTime?.() ??
+        (typeof data?.createdAt === "number" ? data.createdAt : Date.now()));
 
   const syncedAtMs =
     typeof data?.syncedAtMs === "number"
       ? data.syncedAtMs
-      : data?.syncedAt?.toDate?.()?.getTime?.() ??
-        (typeof data?.syncedAt === "number" ? data.syncedAt : undefined);
+      : (data?.syncedAt?.toDate?.()?.getTime?.() ??
+        (typeof data?.syncedAt === "number" ? data.syncedAt : undefined));
 
   return {
     id: d.id,
@@ -78,9 +78,7 @@ export async function listMyReportsFromFirestore(uid: string): Promise<Report[]>
 export async function listCommunityReportsFromFirestore(uid: string): Promise<Report[]> {
   const snap = await getDocs(collection(db, "reports"));
 
-  const items = snap.docs
-    .map(mapDocToReport)
-    .filter((item) => item.createdBy !== uid);
+  const items = snap.docs.map(mapDocToReport).filter((item) => item.createdBy !== uid);
 
   items.sort((a, b) => b.createdAt - a.createdAt);
 

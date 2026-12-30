@@ -21,7 +21,7 @@ function getFirebaseConfig() {
 
   if (!cfg?.apiKey) {
     throw new Error(
-      "Firebase apiKey missing. Ensure app.json has expo.extra.firebase.apiKey and restart with `npx expo start -c`."
+      "Firebase apiKey missing. Ensure app.json has expo.extra.firebase.apiKey and restart with `npx expo start -c`.",
     );
   }
 
