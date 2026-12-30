@@ -86,6 +86,22 @@ begin
   exception when insufficient_privilege then null;
   end;
 
+  -- Photos: own folder only
+  insert into storage.objects (bucket_id, name)
+    values ('report-photos', citizen::text || '/check-1');
+  begin
+    insert into storage.objects (bucket_id, name)
+      values ('report-photos', volunteer::text || '/check-1');
+    raise exception 'a user uploaded into another user''s folder';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    insert into public.reports (id, created_by, type, description, severity, latitude, longitude, photo_path)
+      values ('check-3', citizen, 'FLOOD', 'x', 'LOW', 0, 0, volunteer::text || '/check-1');
+    raise exception 'a report pointed at another user''s photo';
+  exception when check_violation then null;
+  end;
+
   -- Reports: pending volunteer
   perform set_config('request.jwt.claims', json_build_object('sub', volunteer)::text, true);
   select count(*) into n from public.reports where id = 'check-1';
@@ -121,7 +137,11 @@ begin
     raise exception 'signed-out users can read reports';
   exception when insufficient_privilege then null;
   end;
+  select count(*) into n from storage.objects where bucket_id = 'report-photos';
+  assert n = 0, 'signed-out users can see report photos';
   reset role;
+  assert (select not public from storage.buckets where id = 'report-photos'),
+    'the photo bucket must be private';
 end $$;
 
 rollback;

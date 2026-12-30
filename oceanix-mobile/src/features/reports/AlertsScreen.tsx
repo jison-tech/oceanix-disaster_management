@@ -219,11 +219,8 @@ export default function AlertsScreen() {
       const onlineNow = await isOnline();
 
       if (onlineNow) {
-        await createReport(report);
-        Alert.alert(
-          "Alert submitted",
-          "Your alert report was submitted successfully. Only image metadata was stored because cloud file storage is not enabled.",
-        );
+        await createReport(report, picked.uri);
+        Alert.alert("Alert submitted", "Your alert report and photo were submitted successfully.");
       } else {
         await enqueuePendingAction({
           id: report.id,
@@ -234,7 +231,7 @@ export default function AlertsScreen() {
 
         Alert.alert(
           "Saved offline",
-          "No internet. Alert report was stored locally and will sync when network returns.",
+          "No internet. The report was saved on this device without its photo.",
         );
       }
 
@@ -256,8 +253,7 @@ export default function AlertsScreen() {
         <View style={styles.heroCard}>
           <Text style={styles.heroTitle}>Report an Emergency</Text>
           <Text style={styles.heroText}>
-            Capture or choose an image, describe the situation, and submit an alert. Since Storage
-            is not enabled, only the report and image metadata are stored for now.
+            Capture or choose an image, describe the situation, and submit an alert.
           </Text>
         </View>
 
@@ -410,12 +406,6 @@ export default function AlertsScreen() {
           <View style={{ height: spacing.md }} />
           <Button title="Reset" variant="secondary" onPress={resetForm} />
         </View>
-
-        <View style={{ height: spacing.lg }} />
-        <Text style={styles.footerText}>
-          Only metadata of the selected image is stored for now. Full image upload can be added
-          later when cloud storage is enabled.
-        </Text>
       </ScrollView>
     </SafeAreaView>
   );
@@ -633,12 +623,5 @@ const styles = StyleSheet.create({
     color: "#fff",
     fontWeight: "900",
     fontSize: typography.caption,
-  },
-
-  footerText: {
-    fontSize: typography.caption,
-    color: colors.muted,
-    lineHeight: 18,
-    textAlign: "center",
   },
 });

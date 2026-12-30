@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  Image,
   Pressable,
   RefreshControl,
   SafeAreaView,
@@ -220,6 +221,8 @@ export default function ReportsScreen() {
               </>
             ) : null}
 
+            {item.photoUrl ? <Image source={{ uri: item.photoUrl }} style={styles.photo} /> : null}
+
             {item.evidenceMeta ? (
               <>
                 <View style={{ height: spacing.xs }} />
@@ -402,6 +405,13 @@ const styles = StyleSheet.create({
     fontSize: typography.caption,
   },
 
+  photo: {
+    width: "100%",
+    height: 180,
+    marginTop: spacing.sm,
+    borderRadius: 12,
+    backgroundColor: colors.chipBg,
+  },
   reportDesc: {
     marginTop: spacing.sm,
     fontSize: typography.body,
