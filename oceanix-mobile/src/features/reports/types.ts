@@ -32,6 +32,8 @@ export type Report = {
   location: ReportLocation;
 
   createdBy: string;
+  photoPath?: string;
+  photoUrl?: string; // short-lived link for showing the photo
   createdAt: number;
   syncedAt?: number;
 

@@ -1,29 +1,18 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { onAuthStateChanged, User } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
-import { auth, db } from "../../shared/firebase/firebase";
+import { supabase } from "../../shared/supabase/client";
+import { getUserProfile, UserProfileDoc } from "../profile/userService";
 
-export type Role = "CITIZEN" | "VOLUNTEER";
-
-export type Profile = {
-  uid: string;
-  role: Role;
-  fullName?: string;
-  email?: string;
-  phone?: string;
-
-  // volunteer approval flow (admin-controlled in web)
-  verified?: boolean; // true => approved
-  volunteerStatus?: "pending" | "approved" | "rejected";
-};
-
+export type Role = UserProfileDoc["role"];
+export type Profile = UserProfileDoc;
 export type AppRole = "citizen" | "volunteer";
 
+export type AuthUser = { uid: string; email: string | null; displayName: string | null };
+
 type AuthCtx = {
-  user: User | null;
+  user: AuthUser | null;
   profile: Profile | null;
 
-  // Canonical loading flag for auth bootstrap + profile fetch
+  // True until the stored session and the signed-in user's profile are loaded
   authLoading: boolean;
 
   // Convenience role in lowercase to simplify routing
@@ -35,57 +24,66 @@ type AuthCtx = {
 const Ctx = createContext<AuthCtx | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [authLoading, setAuthLoading] = useState(true);
-
-  const refreshProfile = async () => {
-    const current = auth.currentUser;
-    if (!current) {
-      setProfile(null);
-      return;
-    }
-
-    const ref = doc(db, "users", current.uid);
-    const snap = await getDoc(ref);
-
-    if (!snap.exists()) {
-      // default profile if not found
-      setProfile({
-        uid: current.uid,
-        role: "CITIZEN",
-        verified: true,
-        volunteerStatus: "approved",
-      });
-      return;
-    }
-
-    setProfile(snap.data() as Profile);
-  };
+  // undefined = stored session not read yet
+  const [user, setUser] = useState<AuthUser | null | undefined>(undefined);
+  const [loaded, setLoaded] = useState<{ uid: string; profile: Profile | null } | null>(null);
+  const uid = user?.uid;
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (u) => {
-      setUser(u);
-      try {
-        if (u) await refreshProfile();
-        else setProfile(null);
-      } finally {
-        setAuthLoading(false);
-      }
+    // Keep this callback synchronous: calling Supabase inside it can deadlock.
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      const next = session?.user;
+      setUser((prev) => {
+        if (!next) return null;
+        if (prev?.uid === next.id) return prev;
+        return { uid: next.id, email: next.email ?? null, displayName: null };
+      });
+      if (!next) setLoaded(null);
     });
-
-    return () => unsub();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => data.subscription.unsubscribe();
   }, []);
 
+  const loadProfile = (id: string, isCurrent: () => boolean = () => true) =>
+    getUserProfile(id)
+      .then((profile) => {
+        if (isCurrent()) setLoaded({ uid: id, profile });
+      })
+      .catch((e: any) => {
+        console.log("Failed to load profile:", e?.message ?? e);
+        // Keep the profile we already have for this user
+        if (isCurrent()) {
+          setLoaded((prev) => (prev?.uid === id ? prev : { uid: id, profile: null }));
+        }
+      });
+
+  useEffect(() => {
+    if (!uid) return;
+    let active = true;
+    loadProfile(uid, () => active);
+    return () => {
+      active = false;
+    };
+  }, [uid]);
+
+  const profile = uid && loaded?.uid === uid ? loaded.profile : null;
+  const authLoading = user === undefined || (!!uid && loaded?.uid !== uid);
+
   const role: AppRole | null = useMemo(() => {
-    if (!user || !profile?.role) return null;
+    if (!profile) return null;
     return profile.role === "VOLUNTEER" ? "volunteer" : "citizen";
-  }, [user, profile?.role]);
+  }, [profile]);
 
   const value = useMemo<AuthCtx>(
-    () => ({ user, profile, authLoading, role, refreshProfile }),
-    [user, profile, authLoading, role],
+    () => ({
+      user: user ?? null,
+      profile,
+      authLoading,
+      role,
+      refreshProfile: async () => {
+        if (uid) await loadProfile(uid);
+      },
+    }),
+    [user, profile, authLoading, role, uid],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

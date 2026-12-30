@@ -1,6 +1,6 @@
 import * as Network from "expo-network";
 import { deletePendingAction, listPendingActions } from "./sqlite";
-import { createReportInFirestore } from "./reportService";
+import { createReport } from "./reportService";
 import type { PendingAction, Report } from "./types";
 
 export async function isOnline(): Promise<boolean> {
@@ -8,7 +8,7 @@ export async function isOnline(): Promise<boolean> {
     const state = await Network.getNetworkStateAsync();
     return !!state.isConnected && !!state.isInternetReachable;
   } catch {
-    // If network module fails, assume online and let Firestore throw if not
+    // If network module fails, assume online and let the request fail if not
     return true;
   }
 }
@@ -16,7 +16,7 @@ export async function isOnline(): Promise<boolean> {
 async function handleAction(action: PendingAction) {
   if (action.type === "CREATE_REPORT") {
     const report = JSON.parse(action.payload) as Report;
-    await createReportInFirestore(report);
+    await createReport(report);
     await deletePendingAction(action.id);
     return;
   }
@@ -37,7 +37,7 @@ export async function runSyncOnce(): Promise<{ synced: number; remaining: number
       await handleAction(a);
       synced++;
     } catch {
-      // stop early if Firestore fails (likely network)
+      // stop early if the upload fails (likely network)
       break;
     }
   }

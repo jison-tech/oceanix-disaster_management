@@ -10,7 +10,6 @@ import { spacing } from "../../shared/theme/spacing";
 import { typography } from "../../shared/theme/typography";
 
 import { signUpWithEmail } from "./authService";
-import { createCitizenUser, createVolunteerUserAndRequest } from "../profile/userService";
 
 type AccountType = "citizen" | "volunteer";
 
@@ -104,34 +103,31 @@ export default function SignUpScreen() {
 
     try {
       setLoading(true);
-      const cred = await signUpWithEmail(email.trim(), password);
+      const { signedIn } = await signUpWithEmail(email.trim(), password, {
+        account_type: type,
+        full_name: fullName.trim(),
+        phone: phone.trim(),
+        city: city.trim(),
+        district: district.trim(),
+        state: stateName.trim(),
+        volunteer:
+          type === "volunteer"
+            ? {
+                skills: selectedSkills,
+                availability,
+                emergency_name: emgName.trim(),
+                emergency_phone: emgPhone.trim(),
+                consent: true,
+              }
+            : undefined,
+      });
 
-      const location = { city: city.trim(), district: district.trim(), state: stateName.trim() };
-
-      if (type === "citizen") {
-        await createCitizenUser(cred.user.uid, {
-          fullName: fullName.trim(),
-          email: email.trim(),
-          phone: phone.trim(),
-          location,
-        });
-      } else {
-        await createVolunteerUserAndRequest(cred.user.uid, {
-          fullName: fullName.trim(),
-          email: email.trim(),
-          phone: phone.trim(),
-          location,
-          volunteer: {
-            skills: selectedSkills,
-            availability,
-            emergencyContact: { name: emgName.trim(), phone: emgPhone.trim() },
-            consent: true,
-          },
-        });
-
+      if (!signedIn) {
+        Alert.alert("Confirm your email", "Open the link we sent you, then sign in.");
+      } else if (type === "volunteer") {
         Alert.alert(
           "Volunteer request submitted",
-          "Your request is pending admin approval. You can sign in now, but access will remain limited until approval.",
+          "Your request is pending admin approval. Access stays limited until then.",
         );
       }
     } catch (err: any) {
@@ -219,9 +215,7 @@ export default function SignUpScreen() {
             <>
               <View style={{ height: spacing.lg }} />
               <Text style={styles.section}>Volunteer Details</Text>
-              <Text style={styles.hint}>
-                These are stored in Firebase under volunteerRequests for admin review.
-              </Text>
+              <Text style={styles.hint}>These are sent to an admin for review.</Text>
 
               <View style={{ height: spacing.md }} />
               <Text style={styles.label}>Skills (select one or more)</Text>

@@ -1,113 +1,59 @@
-import {
-  arrayRemove,
-  arrayUnion,
-  doc,
-  getDoc,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-} from "firebase/firestore";
-import { db } from "../../shared/firebase/firebase";
-
+import { supabase } from "../../shared/supabase/client";
 import type { SavedCity, UserProfileDoc } from "./types";
 
 export type { SavedCity, UserProfileDoc, UserRole, VolunteerStatus } from "./types";
 
-export async function createCitizenUser(
-  uid: string,
-  payload: {
-    fullName: string;
-    email: string;
-    phone: string;
-    location: { city: string; district: string; state: string };
-  },
-) {
-  const ref = doc(db, "users", uid);
-  const data: UserProfileDoc = {
-    uid,
-    role: "CITIZEN",
-    fullName: payload.fullName,
-    email: payload.email,
-    phone: payload.phone,
-    location: payload.location,
-    savedCities: [],
-    createdAt: serverTimestamp(),
-  };
-  await setDoc(ref, data, { merge: true });
-}
-
-export async function createVolunteerUserAndRequest(
-  uid: string,
-  payload: {
-    fullName: string;
-    email: string;
-    phone: string;
-    location: { city: string; district: string; state: string };
-    volunteer: {
-      skills: string[];
-      availability: string;
-      emergencyContact: { name: string; phone: string };
-      consent: boolean;
-    };
-  },
-) {
-  // Profile for routing + status
-  const userRef = doc(db, "users", uid);
-  const userData: UserProfileDoc = {
-    uid,
-    role: "VOLUNTEER",
-    fullName: payload.fullName,
-    email: payload.email,
-    phone: payload.phone,
-    location: payload.location,
-    volunteerStatus: "pending",
-    verified: false,
-    savedCities: [],
-    createdAt: serverTimestamp(),
-  };
-  await setDoc(userRef, userData, { merge: true });
-
-  // Request doc for admin approval (use uid as request id)
-  const reqRef = doc(db, "volunteerRequests", uid);
-  await setDoc(
-    reqRef,
-    {
-      uid,
-      fullName: payload.fullName,
-      email: payload.email,
-      phone: payload.phone,
-      location: payload.location,
-      skills: payload.volunteer.skills,
-      availability: payload.volunteer.availability,
-      emergencyContact: payload.volunteer.emergencyContact,
-      consent: payload.volunteer.consent,
-      status: "pending",
-      reviewedBy: null,
-      reviewedAt: null,
-      createdAt: serverTimestamp(),
-    },
-    { merge: true },
-  );
-}
-
 export async function getUserProfile(uid: string): Promise<UserProfileDoc | null> {
-  const ref = doc(db, "users", uid);
-  const snap = await getDoc(ref);
-  if (!snap.exists()) return null;
-  return snap.data() as UserProfileDoc;
+  const { data, error } = await supabase.from("profiles").select("*").eq("id", uid).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+
+  const profile: UserProfileDoc = {
+    uid: data.id,
+    role: data.role === "volunteer" ? "VOLUNTEER" : "CITIZEN",
+    fullName: data.full_name,
+    email: data.email,
+    phone: data.phone,
+    location: { city: data.city, district: data.district, state: data.state },
+    savedCities: data.saved_cities,
+    createdAt: data.created_at,
+  };
+
+  if (profile.role === "VOLUNTEER") {
+    const request = await supabase
+      .from("volunteer_requests")
+      .select("status")
+      .eq("user_id", uid)
+      .maybeSingle();
+    if (request.error) throw request.error;
+    profile.volunteerStatus = request.data?.status ?? "pending";
+    profile.verified = profile.volunteerStatus === "approved";
+  }
+
+  return profile;
 }
 
 export async function getSavedCities(uid: string): Promise<SavedCity[]> {
-  const prof = await getUserProfile(uid);
-  return prof?.savedCities ?? [];
+  const profile = await getUserProfile(uid);
+  return profile?.savedCities ?? [];
 }
 
+async function updateSavedCities(uid: string, change: (cities: SavedCity[]) => SavedCity[]) {
+  const cities = await getSavedCities(uid);
+  const { error } = await supabase
+    .from("profiles")
+    .update({ saved_cities: change(cities) })
+    .eq("id", uid);
+  if (error) throw error;
+}
+
+const isSameCity = (a: SavedCity, b: SavedCity) =>
+  a.name === b.name && a.latitude === b.latitude && a.longitude === b.longitude;
+
 export async function addSavedCity(uid: string, city: SavedCity) {
-  const ref = doc(db, "users", uid);
-  await updateDoc(ref, { savedCities: arrayUnion(city) });
+  await updateSavedCities(uid, (cities) => [...cities.filter((c) => !isSameCity(c, city)), city]);
 }
 
 export async function removeSavedCity(uid: string, city: SavedCity) {
-  const ref = doc(db, "users", uid);
-  await updateDoc(ref, { savedCities: arrayRemove(city) });
+  await updateSavedCities(uid, (cities) => cities.filter((c) => !isSameCity(c, city)));
 }

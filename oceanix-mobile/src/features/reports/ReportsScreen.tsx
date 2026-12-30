@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
+  Image,
   Pressable,
   RefreshControl,
   SafeAreaView,
@@ -19,7 +20,7 @@ import { useAuth } from "../auth/AuthContext";
 import type { Report, ReportSeverity } from "./types";
 import { listPendingActions } from "./sqlite";
 import { isOnline } from "./syncManager";
-import { listCommunityReportsFromFirestore, listMyReportsFromFirestore } from "./reportService";
+import { listCommunityReports, listMyReports } from "./reportService";
 
 type FilterMode = "MY" | "COMMUNITY";
 
@@ -64,10 +65,7 @@ export default function ReportsScreen() {
     try {
       setLoadingReports(true);
 
-      const [mine, community] = await Promise.all([
-        listMyReportsFromFirestore(uid),
-        listCommunityReportsFromFirestore(uid),
-      ]);
+      const [mine, community] = await Promise.all([listMyReports(uid), listCommunityReports(uid)]);
 
       setMyReports(mine);
       setCommunityReports(community);
@@ -164,7 +162,7 @@ export default function ReportsScreen() {
             </Text>
             <Text style={styles.sectionSub}>
               {loadingReports
-                ? "Loading from Firestore..."
+                ? "Loading reports..."
                 : mode === "MY"
                   ? "Reports you submitted from this account."
                   : "Reports submitted by other users of the app."}
@@ -222,6 +220,8 @@ export default function ReportsScreen() {
                 <Text style={styles.locationText}>Reporter: Community User</Text>
               </>
             ) : null}
+
+            {item.photoUrl ? <Image source={{ uri: item.photoUrl }} style={styles.photo} /> : null}
 
             {item.evidenceMeta ? (
               <>
@@ -405,6 +405,13 @@ const styles = StyleSheet.create({
     fontSize: typography.caption,
   },
 
+  photo: {
+    width: "100%",
+    height: 180,
+    marginTop: spacing.sm,
+    borderRadius: 12,
+    backgroundColor: colors.chipBg,
+  },
   reportDesc: {
     marginTop: spacing.sm,
     fontSize: typography.body,
