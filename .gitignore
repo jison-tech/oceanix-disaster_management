@@ -64,3 +64,9 @@ Thumbs.db
 
 # Local tool output
 .claude-flow/
+
+# Local planning notes
+tasks/
+[INFO] Recording command outcome: printf
+
+[OK] Command outcome recorded
