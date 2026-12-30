@@ -28,14 +28,14 @@ export async function enqueuePendingAction(action: PendingAction) {
   const db = await getDb();
   await db.runAsync(
     `INSERT OR REPLACE INTO pending_actions (id, type, payload, createdAt) VALUES (?, ?, ?, ?);`,
-    [action.id, action.type, action.payload, action.createdAt]
+    [action.id, action.type, action.payload, action.createdAt],
   );
 }
 
 export async function listPendingActions(): Promise<PendingAction[]> {
   const db = await getDb();
   const rows = await db.getAllAsync<PendingAction>(
-    `SELECT id, type, payload, createdAt FROM pending_actions ORDER BY createdAt ASC;`
+    `SELECT id, type, payload, createdAt FROM pending_actions ORDER BY createdAt ASC;`,
   );
   return rows ?? [];
 }
@@ -47,8 +47,6 @@ export async function deletePendingAction(id: string) {
 
 export async function countPendingActions(): Promise<number> {
   const db = await getDb();
-  const row = await db.getFirstAsync<{ c: number }>(
-    `SELECT COUNT(*) as c FROM pending_actions;`
-  );
+  const row = await db.getFirstAsync<{ c: number }>(`SELECT COUNT(*) as c FROM pending_actions;`);
   return row?.c ?? 0;
 }

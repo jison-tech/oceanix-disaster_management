@@ -63,7 +63,10 @@ export function weatherCodeLabel(code: number): string {
   return "weather";
 }
 
-export function aqiBand(usAqi?: number): { label: string; level: "good" | "moderate" | "unhealthy" | "hazardous" } {
+export function aqiBand(usAqi?: number): {
+  label: string;
+  level: "good" | "moderate" | "unhealthy" | "hazardous";
+} {
   if (!usAqi && usAqi !== 0) return { label: "N/A", level: "moderate" };
   if (usAqi <= 50) return { label: "Good", level: "good" };
   if (usAqi <= 100) return { label: "Moderate", level: "moderate" };
@@ -85,7 +88,9 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 // Free geocoding: Open-Meteo geocoding endpoint (no key)
-export async function geocodeCity(query: string): Promise<{ name: string; point: GeoPoint } | null> {
+export async function geocodeCity(
+  query: string,
+): Promise<{ name: string; point: GeoPoint } | null> {
   const q = encodeURIComponent(query.trim());
   if (!q) return null;
 
@@ -145,7 +150,10 @@ export async function fetchWeather(point: GeoPoint): Promise<WeatherSnapshot> {
   const hourlyPop: (number | null)[] = data.hourly?.precipitation_probability ?? [];
   const hourlyCode: (number | null)[] = data.hourly?.weather_code ?? [];
 
-  const nowIdx = Math.max(0, hourlyTimes.findIndex((t) => t >= data.current?.time));
+  const nowIdx = Math.max(
+    0,
+    hourlyTimes.findIndex((t) => t >= data.current?.time),
+  );
   const sliceStart = nowIdx >= 0 ? nowIdx : 0;
   const sliceEnd = Math.min(sliceStart + 12, hourlyTimes.length);
 

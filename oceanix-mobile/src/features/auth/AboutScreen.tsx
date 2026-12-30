@@ -19,14 +19,21 @@ export default function AboutScreen() {
           <View style={{ height: spacing.md }} />
           <Text style={styles.title}>Citizen Reporting Platform</Text>
           <Text style={styles.sub}>
-            Official-style workflow for incident reporting, shelters, and verified volunteer assistance.
+            Official-style workflow for incident reporting, shelters, and verified volunteer
+            assistance.
           </Text>
 
           <View style={{ height: spacing.lg }} />
           <View style={styles.bullets}>
-            <Text style={styles.bullet}>• Real-time incident reporting with structured details</Text>
-            <Text style={styles.bullet}>• Shelter & essentials information for affected citizens</Text>
-            <Text style={styles.bullet}>• Verified volunteer operations (admin approval required)</Text>
+            <Text style={styles.bullet}>
+              • Real-time incident reporting with structured details
+            </Text>
+            <Text style={styles.bullet}>
+              • Shelter & essentials information for affected citizens
+            </Text>
+            <Text style={styles.bullet}>
+              • Verified volunteer operations (admin approval required)
+            </Text>
           </View>
         </View>
 

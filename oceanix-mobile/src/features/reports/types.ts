@@ -3,13 +3,7 @@ export type ReportSeverity = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
 export type ReportStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED";
 
 export type ReportType =
-  | "FLOOD"
-  | "FIRE"
-  | "CYCLONE"
-  | "EARTHQUAKE"
-  | "LANDSLIDE"
-  | "ACCIDENT"
-  | "OTHER";
+  "FLOOD" | "FIRE" | "CYCLONE" | "EARTHQUAKE" | "LANDSLIDE" | "ACCIDENT" | "OTHER";
 
 export type ReportLocation = {
   latitude: number;

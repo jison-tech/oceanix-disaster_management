@@ -12,9 +12,7 @@
       "resizeMode": "contain",
       "backgroundColor": "#F6F8FC"
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.oceanix.app",
@@ -40,11 +38,7 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": [
-      "expo-location",
-      "expo-sqlite",
-      "expo-status-bar"
-    ],
+    "plugins": ["expo-location", "expo-sqlite", "expo-status-bar"],
     "extra": {
       "projectName": "OCEANIX_SYSTEM",
       "firebase": {

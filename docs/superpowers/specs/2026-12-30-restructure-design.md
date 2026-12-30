@@ -23,10 +23,10 @@ Teammates start working after this is merged.
 
 ## Approaches considered
 
-| Approach | Trade-off |
-|---|---|
-| A. Tidy the current folders by type | Few moves, but each feature stays spread across folders |
-| **B. Group by feature (chosen)** | Nearly every import changes, but each person can own a folder |
+| Approach                            | Trade-off                                                     |
+| ----------------------------------- | ------------------------------------------------------------- |
+| A. Tidy the current folders by type | Few moves, but each feature stays spread across folders       |
+| **B. Group by feature (chosen)**    | Nearly every import changes, but each person can own a folder |
 
 ## Mobile layout
 

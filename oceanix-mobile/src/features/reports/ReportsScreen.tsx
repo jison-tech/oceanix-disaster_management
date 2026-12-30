@@ -19,10 +19,7 @@ import { useAuth } from "../auth/AuthContext";
 import type { Report, ReportSeverity } from "./types";
 import { listPendingActions } from "./sqlite";
 import { isOnline } from "./syncManager";
-import {
-  listCommunityReportsFromFirestore,
-  listMyReportsFromFirestore,
-} from "./reportService";
+import { listCommunityReportsFromFirestore, listMyReportsFromFirestore } from "./reportService";
 
 type FilterMode = "MY" | "COMMUNITY";
 
@@ -169,8 +166,8 @@ export default function ReportsScreen() {
               {loadingReports
                 ? "Loading from Firestore..."
                 : mode === "MY"
-                ? "Reports you submitted from this account."
-                : "Reports submitted by other users of the app."}
+                  ? "Reports you submitted from this account."
+                  : "Reports submitted by other users of the app."}
             </Text>
 
             <View style={{ height: spacing.sm }} />
