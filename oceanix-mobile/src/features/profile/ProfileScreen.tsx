@@ -205,7 +205,7 @@ export default function ProfileScreen() {
               <InfoRow
                 icon="cloud-done-outline"
                 label="Profile Sync"
-                value={userDoc ? "Available in Firestore" : "Using auth fallback"}
+                value={userDoc ? "Saved" : "Using auth fallback"}
               />
               {volunteerStatus ? (
                 <InfoRow

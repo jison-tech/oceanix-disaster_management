@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { Alert, SafeAreaView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import { sendPasswordResetEmail } from "firebase/auth";
+import { Alert, SafeAreaView, StyleSheet, Text, View } from "react-native";
 
 import Brand from "../../shared/components/Brand";
 import Input from "../../shared/components/Input";
@@ -8,14 +7,12 @@ import Button from "../../shared/components/Button";
 import { colors } from "../../shared/theme/colors";
 import { spacing } from "../../shared/theme/spacing";
 import { typography } from "../../shared/theme/typography";
-import { auth } from "../../shared/firebase/firebase";
 import { signInWithEmail } from "./authService";
 
 export default function SignInScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [resetLoading, setResetLoading] = useState(false);
 
   const onSignIn = async () => {
     try {
@@ -25,23 +22,6 @@ export default function SignInScreen() {
       Alert.alert("Sign in failed", e?.message ?? "Unknown error");
     } finally {
       setLoading(false);
-    }
-  };
-
-  const onForgotPassword = async () => {
-    try {
-      const e = email.trim();
-      if (!e) {
-        Alert.alert("Email required", "Enter your email first, then tap 'Forgot password?'.");
-        return;
-      }
-      setResetLoading(true);
-      await sendPasswordResetEmail(auth, e);
-      Alert.alert("Reset email sent", "Check your inbox to reset your password.");
-    } catch (e: any) {
-      Alert.alert("Reset failed", e?.message ?? "Unknown error");
-    } finally {
-      setResetLoading(false);
     }
   };
 
@@ -67,17 +47,6 @@ export default function SignInScreen() {
           />
           <View style={{ height: spacing.md }} />
           <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry />
-
-          <View style={{ height: spacing.md }} />
-          <TouchableOpacity
-            onPress={onForgotPassword}
-            disabled={resetLoading}
-            style={styles.forgotWrap}
-          >
-            <Text style={styles.forgotText}>
-              {resetLoading ? "Sending reset email..." : "Forgot password?"}
-            </Text>
-          </TouchableOpacity>
 
           <View style={{ height: spacing.lg }} />
           <Button
@@ -116,7 +85,5 @@ const styles = StyleSheet.create({
     color: colors.muted,
     lineHeight: 20,
   },
-  forgotWrap: { alignSelf: "flex-end", paddingVertical: spacing.xs, paddingHorizontal: spacing.xs },
-  forgotText: { fontSize: typography.caption, color: colors.primary, fontWeight: "800" },
   note: { fontSize: typography.caption, color: colors.muted, lineHeight: 18 },
 });
