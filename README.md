@@ -3,8 +3,8 @@
 A platform for crowdsourced ocean hazard reporting on India's coast. Citizens report hazards from a
 mobile app, volunteers help on the ground, and admins review and publish alerts.
 
-Built by a team of four as a portfolio project. **It is an early prototype and not ready for real
-emergency use.**
+Started as a four-person team project for Smart India Hackathon. Now being rebuilt by Jison R.
+**It is an early prototype and not ready for real emergency use.**
 
 ## Status
 
